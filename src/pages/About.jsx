@@ -209,7 +209,7 @@ function About() {
           position: 'relative', 
           zIndex: 2, 
           clear: 'both',
-          backgroundColor: '#f8f9fa',
+          // backgroundColor: '#f8f9fa',
           paddingTop: '60px',
           paddingBottom: '60px',
           overflow: 'visible'
@@ -220,10 +220,10 @@ function About() {
             data-aos="fade-up"
             className="about-content"
             style={{
-              backgroundColor: '#ffffff',
+              // backgroundColor: '#ffffff',
               padding: '2rem',
               borderRadius: '1rem',
-              boxShadow: '0 0.125rem 0.25rem rgba(0,0,0,0.075)',
+              // boxShadow: '0 0.125rem 0.25rem rgba(0,0,0,0.075)',
               overflow: 'visible',
               maxHeight: 'none',
               height: 'auto'

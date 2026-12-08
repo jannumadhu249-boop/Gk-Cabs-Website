@@ -1,11 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import MobileAppSchema from '../components/MobileAppSchema';
-import { getHomeScreenData } from '../config/api';
+import { getHomeScreenData, getCachedHomeData } from '../config/api';
 
 function RefundPolicy() {
-  const [pageData, setPageData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [pageData, setPageData] = useState(() => {
+    const cached = getCachedHomeData();
+    return cached?.policies
+      ? {
+          policies: cached.policies,
+          homepageImage: cached.homepage?.mainImage || cached.homepage?.bannerImage,
+        }
+      : null;
+  });
+  const [loading, setLoading] = useState(() => !getCachedHomeData()?.policies);
   const [error, setError] = useState(null);
 
   useEffect(() => {

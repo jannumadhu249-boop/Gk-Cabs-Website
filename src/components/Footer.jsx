@@ -48,7 +48,7 @@ function Footer() {
             <Link to="/" className="footer-logo mb-4 d-inline-block">
               <img
                 className="img-fluid logo"
-                src="assets/images/logo/gk_logo.png"
+                src="/assets/images/logo/gk_logo.png"
                 alt="logo"
                 style={{ width: '120px' }}
               />

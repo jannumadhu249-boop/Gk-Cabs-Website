@@ -12,10 +12,11 @@ export const API_ENDPOINTS = {
   SAFETY_DATA: base_url + "v1/gkcabs/web/getsafetydata",
   ABOUT_US: base_url + "v1/gkcabs/web/get-about-us",
   GALLERY: base_url + "v1/gkcabs/web/getallgallery",
+  GetDistrictById: base_url + "v1/gkcabs/web/getdistrictsbystateid",
   
 };
 
-// Global in-memory cache and promise deduplication for home screen data (pure API data)
+// Global in-memory cache and promise deduplication for home screen data
 let homeDataCache = null;
 let homeDataPromise = null;
 
@@ -41,12 +42,33 @@ export const getHomeScreenData = () => {
         return data;
       })
       .catch((err) => {
-        homeDataPromise = null; // Allow retry on failure
+        homeDataPromise = null;
         console.error('Error fetching home screen data:', err);
         throw err;
       });
   }
   return homeDataPromise;
+};
+
+export const getHomeScreenCitiesPage = (page) => {
+  return fetch(`${API_ENDPOINTS.HOME_SCREEN}?page=${page}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  }).then((res) => {
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  });
+};
+
+export const getLocationById = (stateId) => {
+  return fetch(API_ENDPOINTS.GetDistrictById, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stateId }),
+  }).then((res) => {
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    return res.json();
+  });
 };
 
 export default base_url;

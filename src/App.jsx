@@ -43,14 +43,9 @@ function AppLayout() {
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
         <Route path="/terms-conditions" element={<TermsConditions />} />
-        <Route path="/:slug" element={<LocationPage type="state" />} />
-        <Route path="/:slug" element={<LocationPage type="district" />} />
-        <Route path="/:slug" element={<LocationPage type="city" />} />
-
-        {/* Support for legacy special URLs handled by dynamic page
-        <Route path="/cab-service-in-telangana" element={<LocationPage type="state" slugOverride="telangana" />} />
-        <Route path="/cab-service-in-hyderabad" element={<LocationPage type="district" slugOverride="hyderabad" />} />
-        <Route path="/cab-service-in-warangal" element={<LocationPage type="city" slugOverride="warangal" />} /> */}
+        <Route path="/:slug" element={<LocationPage />} />
+        {/* <Route path="/:slug" element={<LocationPage type="district" />} />
+        <Route path="/:slug" element={<LocationPage type="city" />} /> */}
 
       </Routes>
       <Footer />

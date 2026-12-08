@@ -2,12 +2,46 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import MobileAppSchema from '../components/MobileAppSchema';
-import { API_ENDPOINTS, getHomeScreenData, getCachedHomeData } from '../config/api';
+import { API_ENDPOINTS, getHomeScreenData, getCachedHomeData, getHomeScreenCitiesPage } from '../config/api';
 
 function Home() {
   const [homeData, setHomeData] = useState(getCachedHomeData);
   const [activeTab, setActiveTab] = useState('user');
+  const [loadingCities, setLoadingCities] = useState(false);
   const imageBaseUrl = API_ENDPOINTS.ImageUrl;
+
+ const handleViewMoreCities = async () => {
+  if (loadingCities || !homeData?.cityPagination?.hasMore) return;
+
+  const nextPage = (homeData.cityPagination.currentPage || 1) + 1;
+
+  try {
+    setLoadingCities(true);
+
+    // Call HOME_SCREEN API with the next page
+    const response = await getHomeScreenCitiesPage(nextPage);
+
+    if (response?.success) {
+      setHomeData(prev => ({
+        ...prev,
+        cities: [
+          ...(prev?.cities || []),
+          ...(response.cities || []).filter(
+            newCity =>
+              !(prev?.cities || []).some(
+                existingCity => existingCity._id === newCity._id
+              )
+          )
+        ],
+        cityPagination: response.cityPagination || prev.cityPagination
+      }));
+    }
+  } catch (error) {
+    console.error("Error loading cities:", error);
+  } finally {
+    setLoadingCities(false);
+  }
+};
 
   useEffect(() => {
     getHomeScreenData()
@@ -24,7 +58,7 @@ function Home() {
   useEffect(() => {
     if (homeData) {
       document.title = homeData.homepage?.mainName || "Gk Cabs - Premium Taxi Booking Solution";
-      
+
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
         metaDesc.setAttribute('content', "Gk Cabs offers reliable, safe, and affordable taxi services in Hyderabad and across India. Book your ride now.");
@@ -114,12 +148,15 @@ function Home() {
     states = [],
     districts = [],
     cities = [],
+    cityPagination = {},
     testimonials = [],
     faqs = [],
     whychooseus = [],
     servicecategorys = [],
     contactus = {}
   } = homeData;
+
+  // const visibleCities = showAllCities ? cities : cities.slice(0, INITIAL_CITIES_COUNT);
 
   return (
     <div className="home-page-container">
@@ -151,9 +188,9 @@ function Home() {
                     <div className="swiper-wrapper">
                       {homepage.userAppImages?.map((img, i) => (
                         <div className="swiper-slide" key={i}>
-                          <img 
-                            src={`${imageBaseUrl}${img}`} 
-                            className="screen-img" 
+                          <img
+                            src={`${imageBaseUrl}${img}`}
+                            className="screen-img"
                             alt="User App"
                             loading="lazy"
                           />
@@ -169,9 +206,9 @@ function Home() {
                     <div className="swiper-wrapper">
                       {homepage.driverAppImages?.map((img, i) => (
                         <div className="swiper-slide" key={i}>
-                          <img 
-                            src={`${imageBaseUrl}${img}`} 
-                            className="screen-img" 
+                          <img
+                            src={`${imageBaseUrl}${img}`}
+                            className="screen-img"
                             alt="Driver App"
                             loading="lazy"
                           />
@@ -189,10 +226,10 @@ function Home() {
 
       {/* ── Banner Image (Middle) ── */}
       <div className="app-banner-container w-100 bg-white">
-        <img 
-          className="img-fluid app-banner" 
-          src={homepage.bannerImage ? `${imageBaseUrl}${homepage.bannerImage}` : "assets/images/app-banner.png"} 
-          alt="Banner" 
+        <img
+          className="img-fluid app-banner"
+          src={homepage.bannerImage ? `${imageBaseUrl}${homepage.bannerImage}` : "assets/images/app-banner.png"}
+          alt="Banner"
           style={{ width: '100%', objectFit: 'cover' }}
           loading="lazy"
         />
@@ -211,10 +248,10 @@ function Home() {
               </div>
               <div className={`col-md-6 offset-md-1 d-flex align-items-center justify-content-center ${i % 2 !== 0 ? 'order-md-1' : 'order-md-2 order-1'}`}>
                 <div className="application-img">
-                  <img 
-                    className="img-fluid app-img" 
-                    src={`${imageBaseUrl}${sec.image}`} 
-                    alt={sec.name} 
+                  <img
+                    className="img-fluid app-img"
+                    src={`${imageBaseUrl}${sec.image}`}
+                    alt={sec.name}
                     style={{ maxWidth: '100%', height: 'auto' }}
                     loading="lazy"
                   />
@@ -240,9 +277,9 @@ function Home() {
                 <div className="service-card p-4 rounded-4 h-100 text-center border-0 shadow-sm bg-white">
                   <div className="service-icon mb-4 mx-auto d-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-circle" style={{ width: '80px', height: '80px' }}>
                     {service.image ? (
-                      <img 
-                        src={`${imageBaseUrl}${service.image}`} 
-                        alt={service.name} 
+                      <img
+                        src={`${imageBaseUrl}${service.image}`}
+                        alt={service.name}
                         style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }}
                         loading="lazy"
                       />
@@ -264,7 +301,7 @@ function Home() {
         <div className="container">
           <div className="title text-center mb-5">
             <h3 className="text-white">Why Choose Gk Cabs?</h3>
-            <p className="text-white opacity-75">We are committed to providing you with the best travel experience. With a focus on safety, comfort, 
+            <p className="text-white opacity-75">We are committed to providing you with the best travel experience. With a focus on safety, comfort,
               and affordability, Gk Cabs is your trusted partner for every journey.</p>
           </div>
           <div className="row g-4">
@@ -273,7 +310,7 @@ function Home() {
                 <div className="card-body h-100 p-4 rounded-4 shadow-sm">
                   <div className="d-flex align-items-center mb-3">
                     <div className="icon-box me-3 bg-primary bg-opacity-20 p-2 rounded-3 d-flex align-items-center justify-content-center"
-                        style={{ width: '48px', height: '48px' }}>
+                      style={{ width: '48px', height: '48px' }}>
                       {feature.image ? (
                         <img
                           src={`${imageBaseUrl}${feature.image}`}
@@ -301,7 +338,7 @@ function Home() {
           <div className="title text-center mb-5">
             <h3>Gk Cabs App Interfaces</h3>
             <p>Explore our user-friendly and intuitive app interfaces designed for both riders and drivers.
-               Simple, clean, and efficient navigation for a seamless experience.</p>
+              Simple, clean, and efficient navigation for a seamless experience.</p>
           </div>
 
           <ul className="nav nav-pills screenshots-tab mb-5 justify-content-center" role="tablist">
@@ -319,10 +356,10 @@ function Home() {
                 <div className="swiper-wrapper">
                   {homepage.userAppImages?.map((img, i) => (
                     <div key={i} className="swiper-slide text-center p-2">
-                      <img 
-                        src={`${imageBaseUrl}${img}`} 
-                        className="img-fluid rounded-4 shadow-sm" 
-                        alt="User App Screen" 
+                      <img
+                        src={`${imageBaseUrl}${img}`}
+                        className="img-fluid rounded-4 shadow-sm"
+                        alt="User App Screen"
                         style={{ maxHeight: '450px', objectFit: 'contain' }}
                         loading="lazy"
                       />
@@ -336,10 +373,10 @@ function Home() {
                 <div className="swiper-wrapper">
                   {homepage.driverAppImages?.map((img, i) => (
                     <div key={i} className="swiper-slide text-center p-2">
-                      <img 
-                        src={`${imageBaseUrl}${img}`} 
-                        className="img-fluid rounded-4 shadow-sm" 
-                        alt="Driver App Screen" 
+                      <img
+                        src={`${imageBaseUrl}${img}`}
+                        className="img-fluid rounded-4 shadow-sm"
+                        alt="Driver App Screen"
                         style={{ maxHeight: '450px', objectFit: 'contain' }}
                         loading="lazy"
                       />
@@ -381,13 +418,17 @@ function Home() {
             <div className="title text-center mb-4">
               <h3>Popular States Taxi Services</h3>
               <p>Reliable and affordable taxi services for popular routes across Telangana and neighboring states.
-                 Whether you're traveling for pilgrimage, tourism, or business, we've got you covered.</p>
+                Whether you're traveling for pilgrimage, tourism, or business, we've got you covered.</p>
             </div>
             <div className="row gy-3">
               {states.map((state, i) => (
-                <div key={i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                <div key={state._id || i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
                   <div className="route-card bg-white p-3 rounded-3 shadow-sm border-0">
-                    <Link to={state.slug === 'telangana' ? '/cab-service-in-telangana' : `/${state.slug}`} className="text-decoration-none d-flex align-items-center">
+                    <Link
+                      to={state.slug === 'telangana' ? '/cab-service-in-telangana' : `/${state.slug}`}
+                      state={{ locationId: state._id }}
+                      className="text-decoration-none d-flex align-items-center"
+                    >
                       <div className="icon-circle bg-opacity-10 text-primary rounded-circle">
                         <Icon name="location" size={18} />
                       </div>
@@ -407,9 +448,13 @@ function Home() {
             </div>
             <div className="row gy-3">
               {districts.map((dist, i) => (
-                <div key={i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+                <div key={dist._id || i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
                   <div className="route-card bg-white p-3 rounded-3 shadow-sm border-0">
-                    <Link to={dist.slug === 'hyderabad' ? '/cab-service-in-hyderabad' : `/${dist.slug}`} className="text-decoration-none d-flex align-items-center">
+                    <Link
+                      to={dist.slug === 'hyderabad' ? '/cab-service-in-hyderabad' : `/${dist.slug}`}
+                      state={{ locationId: dist._id }}
+                      className="text-decoration-none d-flex align-items-center"
+                    >
                       <div className="icon-circle bg-opacity-10 text-primary rounded-circle">
                         <Icon name="location" size={18} />
                       </div>
@@ -421,17 +466,21 @@ function Home() {
             </div>
           </div>
 
-          <div className='py-5'>
+          {/* <div className='py-5'>
             <div className="title text-center mb-4">
               <h3>Popular Cities Taxi Services</h3>
               <p>Reliable and affordable taxi services for popular routes across Telangana cities.
                 Whether you're traveling for pilgrimage, tourism, or business, we've got you covered.</p>
             </div>
             <div className="row gy-3">
-              {cities.map((city, i) => (
-                <div key={i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
+              {visibleCities.map((city, i) => (
+                <div key={city._id || i} className="col-xl-3 col-lg-4 col-md-6 col-sm-6">
                   <div className="route-card bg-white p-3 rounded-3 shadow-sm border-0">
-                    <Link to={city.slug === 'warangal' ? '/cab-service-in-warangal' : `/${city.slug}`} className="text-decoration-none d-flex align-items-center">
+                    <Link
+                      to={city.slug === 'warangal' ? '/cab-service-in-warangal' : `/${city.slug}`}
+                      state={{ locationId: city._id }}
+                      className="text-decoration-none d-flex align-items-center"
+                    >
                       <div className="icon-circle bg-opacity-10 text-primary rounded-circle">
                         <Icon name="location" size={18} />
                       </div>
@@ -441,6 +490,75 @@ function Home() {
                 </div>
               ))}
             </div>
+            {cities.length > INITIAL_CITIES_COUNT && (
+              <div className="d-flex justify-content-center mt-4">
+                <button
+                  type="button"
+                  className="btn theme-btn px-4"
+                  onClick={() => setShowAllCities(prev => !prev)}
+                >
+                  {showAllCities ? 'View Less' : 'View More'}
+                </button>
+              </div>
+            )}
+          </div> */}
+          <div className="py-5">
+            <div className="title text-center mb-4">
+              <h3>Popular Cities Taxi Services</h3>
+              <p>
+                Reliable and affordable taxi services for popular routes
+                across Telangana cities.
+              </p>
+            </div>
+
+            <div className="row gy-3">
+              {cities.map((city, i) => (
+                <div
+                  key={city._id || i}
+                  className="col-xl-3 col-lg-4 col-md-6 col-sm-6"
+                >
+                  <div className="route-card bg-white p-3 rounded-3 shadow-sm border-0">
+                    <Link
+                      to={
+                        city.slug === 'warangal'
+                          ? '/cab-service-in-warangal'
+                          : `/${city.slug}`
+                      }
+                      state={{ locationId: city._id }}
+                      className="text-decoration-none d-flex align-items-center"
+                    >
+                      <div className="icon-circle bg-opacity-10 text-primary rounded-circle">
+                        <Icon name="location" size={18} />
+                      </div>
+
+                      <span className="fw-medium text-dark">
+                        {city.name}
+                      </span>
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {cityPagination.hasMore && (
+              <div className="d-flex justify-content-center mt-4">
+                <button
+                  type="button"
+                  className="btn theme-btn px-4"
+                  onClick={handleViewMoreCities}
+                  disabled={loadingCities}
+                >
+                  {loadingCities ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" />
+                      Loading...
+                    </>
+                  ) : (
+                    'View More'
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -460,10 +578,10 @@ function Home() {
                     <div className="d-flex align-items-center mb-3">
                       <div className="testimonial-avatar me-3 shadow-sm overflow-hidden rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style={{ width: '55px', height: '55px' }}>
                         {testimonial.image ? (
-                          <img 
-                            src={`${imageBaseUrl}${testimonial.image}`} 
-                            alt={testimonial.name} 
-                            className="img-fluid w-100 h-100" 
+                          <img
+                            src={`${imageBaseUrl}${testimonial.image}`}
+                            alt={testimonial.name}
+                            className="img-fluid w-100 h-100"
                             style={{ objectFit: 'cover' }}
                             loading="lazy"
                           />
@@ -471,7 +589,7 @@ function Home() {
                           <h5 className="mb-0">{testimonial.name.charAt(0)}</h5>
                         )}
                       </div>
-                      <div> 
+                      <div>
                         <h6 className="mb-0 fw-bold">{testimonial.name}</h6>
                         <small className="text-muted">{testimonial.designation}</small>
                       </div>
